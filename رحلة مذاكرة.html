@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>رحلة مذاكرة</title>
+<meta name="claude:search" content="تطبيق مذاكرة عربي بمؤقت ورحلات قطر وطيارة بين المدن. فيه مواد وكوينات وشخصيات وألعاب وتحدي ١٠٠ ساعة وغرف للمذاكرة مع الصحاب.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8f1ff;--card:#fff;--ink:#17244a;--mute:#5d6a8f;--pri:#3b5bfd;--sun:#ffc738;--sky:linear-gradient(#8fc7ff,#e4f3ff);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1733;--card:#1b2650;--ink:#eef2ff;--mute:#a7b2dc;--pri:#7f95ff;--sky:linear-gradient(#111c45,#2c417f);color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1733;--card:#1b2650;--ink:#eef2ff;--mute:#a7b2dc;--pri:#7f95ff;--sky:linear-gradient(#111c45,#2c417f);color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Baloo Bhaijaan 2',system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:14px}h1{margin:0;font-size:1.7rem}h2{margin:0 0 8px;font-size:1.15rem}
+.top,.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.top{justify-content:space-between}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px}
+button,input,select{font:inherit;color:inherit;border-radius:12px;border:2px solid #8894c455;background:var(--card);padding:7px 12px;min-width:0}
+button{cursor:pointer;font-weight:600}button.go,nav button.on{background:var(--pri);border-color:var(--pri);color:#fff}button:disabled{opacity:.45}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:12px}nav button{white-space:nowrap}
+#clock{font-size:3.8rem;font-weight:800;text-align:center;direction:ltr;font-variant-numeric:tabular-nums}
+.scene{height:170px;border-radius:16px;background:var(--sky);position:relative;overflow:hidden;direction:ltr;margin:10px 0}
+#veh{position:absolute;font-size:3rem;left:4%;bottom:10px;transition:left 1s linear,bottom 1s linear}
+#dest{position:absolute;top:8px;width:100%;text-align:center;font-weight:800;font-size:1.3rem}
+.track{position:absolute;bottom:6px;width:100%;border-bottom:6px dashed #5b4a3a}
+progress{width:100%;height:14px;accent-color:var(--sun)}small{color:var(--mute)}
+.mem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mem button{font-size:1.8rem;aspect-ratio:1}
+li{margin:4px 0}[hidden]{display:none!important}
+</style></head><body><main>
+<div class="top"><h1><span id="av"></span> رحلة مذاكرة</h1><div>🪙 <b id="coins"></b> &nbsp;🔥 <b id="streak"></b></div></div>
+<nav id="nav"></nav>
+
+<section data-t="⏱️ المؤقت">
+<div class="card"><div id="trip"></div><div class="scene" id="scene" hidden><div id="dest"></div><div class="track" id="track"></div><span id="veh"></span></div>
+<div id="clock"></div>
+<div class="row"><select id="sub" aria-label="المادة"></select><input id="mins" type="number" min="0" placeholder="دقايق (فاضي = مفتوح)" style="flex:1"></div>
+<div class="row" style="margin-top:8px"><button class="go" id="play"></button><button id="end">إنهاء</button><small id="msg" role="status"></small></div></div>
+<div class="card"><h2>موادي</h2><div class="row"><input id="newSub" placeholder="اسم المادة" style="flex:1"><button id="addSub">ضيفي</button></div><ul id="subs"></ul></div>
+<div class="card"><h2>مهام النهارده</h2><div class="row"><input id="newTask" placeholder="مثلًا: أحل واجب الفيزيا" style="flex:1"><button id="addTask">ضيفي</button></div><div id="tasks"></div></div>
+</section>
+
+<section data-t="✈️ السفر">
+<div class="card"><h2>احجزي تذكرتك</h2><p><small>كل رحلة مدتها هي وقت مذاكرتك. المسافة والوقت تقريبيين.</small></p>
+<div class="row"><select id="kind" aria-label="الوسيلة"><option value="plane">✈️ طيارة</option><option value="train">🚆 قطر</option></select>
+<input id="from" list="cities" placeholder="من" value="القاهرة"><input id="to" list="cities" placeholder="إلى (الطيارة: فاضي = حظ)"></div><datalist id="cities"></datalist>
+<p><button class="go" id="book">يلا نسافر</button> <small id="info" role="status"></small></p>
+<div class="scene" id="lucky" hidden><div id="roll" style="position:absolute;top:8px;width:100%;text-align:center;font-weight:800;font-size:1.4rem"></div><span id="fly" style="position:absolute;font-size:3rem;left:0;bottom:0">✈️</span></div></div>
+</section>
+
+<section data-t="👯 الغرف">
+<div class="card"><h2>غرفة المذاكرة</h2><p><small>اتفقي مع صحابك على نفس كود الغرفة. اسمك ودقايقك بيظهروا لكل اللي يفتح التطبيق.</small></p>
+<div class="row"><input id="name" placeholder="اسمك" maxlength="20"><input id="room" placeholder="كود الغرفة" maxlength="20"><button class="go" id="join">ادخلي</button></div>
+<p id="rmsg" role="status"></p><ol id="board"></ol></div>
+</section>
+
+<section data-t="🏆 التحديات">
+<div class="card"><h2>تحدي الساعات</h2><div class="row">هدفي <input id="goal" type="number" min="1" style="width:90px"> ساعة</div><progress id="bar" max="1"></progress><p id="goalTxt"></p></div>
+<div class="card"><h2>تحديات النهارده</h2><div id="quests"></div></div>
+</section>
+
+<section data-t="🎮 الألعاب">
+<div class="card"><h2>الشخصية</h2><div class="row" id="shop"></div></div>
+<div class="card"><h2>لعبة الذاكرة (٥ كوينات)</h2><button id="memGo">ابدئي</button><div class="mem" id="mem"></div></div>
+<div class="card"><h2>حساب سريع</h2><p><b id="q" dir="ltr"></b></p><div class="row"><input id="ans" type="number" aria-label="الإجابة"><button id="chk">جاوبي</button><small id="math"></small></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),el=(t,x,f)=>{const e=document.createElement(t);e.textContent=x;if(f)e.onclick=f;return e};
+const day=(d=0)=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA');
+let S={coins:20,total:0,goal:100,av:'🐱',own:['🐱'],subs:{'عربي':0,'رياضيات':0,'إنجليزي':0},sub:'عربي',days:{},tasks:[],name:'',room:'',run:null,claimed:{},trips:0,math:{}};
+try{Object.assign(S,JSON.parse(localStorage.rehla||'{}'))}catch(e){}
+const save=()=>{try{localStorage.rehla=JSON.stringify(S)}catch(e){}};
+const C={'القاهرة':[30,31.2],'الإسكندرية':[31.2,29.9],'طنطا':[30.8,31],'المنصورة':[31,31.4],'بورسعيد':[31.3,32.3],'أسيوط':[27.2,31.2],'الأقصر':[25.7,32.6],'أسوان':[24.1,32.9],'مرسى مطروح':[31.4,27.2],'شرم الشيخ':[27.9,34.3],'دبي':[25.2,55.3],'الرياض':[24.7,46.7],'مكة':[21.4,39.8],'بيروت':[33.9,35.5],'عمّان':[31.9,35.9],'تونس':[36.8,10.2],'الرباط':[34,-6.8],'إسطنبول':[41,29],'روما':[41.9,12.5],'باريس':[48.9,2.3],'لندن':[51.5,-.1],'برلين':[52.5,13.4],'مدريد':[40.4,-3.7],'موسكو':[55.8,37.6],'نيويورك':[40.7,-74],'طوكيو':[35.7,139.7],'سيول':[37.6,127],'بانكوك':[13.8,100.5],'المالديف':[4.2,73.5],'سيدني':[-33.9,151.2]};
+for(const c in C){const o=el('option','');o.value=c;$('cities').append(o)}
+const km=(a,b)=>{const r=Math.PI/180,[p,q]=C[a],[s,t]=C[b];return Math.round(12742*Math.asin(Math.sqrt(Math.sin((s-p)*r/2)**2+Math.cos(p*r)*Math.cos(s*r)*Math.sin((t-q)*r/2)**2)))};
+const fmt=s=>[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+function credit(){const r=S.run;if(!r||!r.on)return;let d=Math.floor((Date.now()-r.on)/1000);if(r.len)d=Math.min(d,r.len-r.done);if(d<1)return;
+r.on+=d*1000;r.done+=d;const before=Math.floor(S.total/60);S.total+=d;S.coins+=Math.floor(S.total/60)-before;S.subs[r.sub]=(S.subs[r.sub]||0)+d;S.days[day()]=(S.days[day()]||0)+d;
+if(r.len&&r.done>=r.len){S.coins+=r.trip?30:10;if(r.trip)S.trips++;S.run=null;$('msg').textContent=r.trip?'وصلتي '+r.trip.to+'! +٣٠ كوين':'خلصتي الوقت! +١٠ كوين';beep();sync()}save()}
+function beep(){try{const a=new AudioContext,o=a.createOscillator();o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(e){}}
+function start(trip,len){S.run={sub:S.sub,len,done:0,on:Date.now(),trip};$('msg').textContent='';save();draw()}
+$('play').onclick=()=>{const r=S.run;if(!r)return start(null,Math.max(0,+$('mins').value||0)*60);if(r.on){credit();if(S.run)S.run.on=0;sync()}else r.on=Date.now();save();draw()};
+$('end').onclick=()=>{credit();S.run=null;save();sync();draw()};
+function draw(){const r=S.run;$('clock').textContent=fmt(r?(r.len?r.len-r.done:r.done):0);$('play').textContent=!r?'ابدئي':r.on?'وقفي مؤقتًا':'كملي';$('end').disabled=!r;
+$('coins').textContent=S.coins;$('av').textContent=S.av;let n=0,i=S.days[day()]?0:1;while(S.days[day(i++)])n++;$('streak').textContent=n+' يوم';
+const t=r&&r.trip;$('scene').hidden=!t;$('trip').textContent=t?`من ${t.from} إلى ${t.to}${t.km?' ('+t.km+' كم)':''}`:'';
+if(t){const p=r.done/r.len,plane=t.kind=='plane';$('veh').textContent=plane?'✈️':'🚂';$('veh').style.left=(plane?p:1-p)*82+4+'%';$('veh').style.bottom=(plane?10+Math.sin(p*Math.PI)*90:10)+'px';$('track').hidden=plane;$('dest').textContent='باقي '+Math.ceil((r.len-r.done)/60)+' دقيقة'}
+const h=S.total/3600;$('bar').value=h/S.goal;$('goalTxt').textContent=`ذاكرتي ${h.toFixed(1)} من ${S.goal} ساعة، وسافرتي ${S.trips} رحلة`}
+function lists(){$('sub').replaceChildren(...Object.keys(S.subs).map(s=>new Option(s,s,0,s==S.sub)));
+$('subs').replaceChildren(...Object.entries(S.subs).map(([s,v])=>{const l=el('li',`${s}: ${Math.floor(v/60)} دقيقة `);l.append(el('button','✕',()=>{if(Object.keys(S.subs).length>1){delete S.subs[s];if(S.sub==s)S.sub=Object.keys(S.subs)[0];save();lists()}}));return l}));
+$('tasks').replaceChildren(...S.tasks.map((t,i)=>{const d=el('div','• '+t+' ');d.append(el('button','تم ✓',()=>{S.tasks.splice(i,1);S.coins+=1;save();lists();draw()}));return d}));
+const today=(S.days[day()]||0)/60;$('quests').replaceChildren(...[[25,10],[60,25],[180,80]].map(([m,c])=>{const k=day()+m,b=el('button',S.claimed[k]?'اتاخدت ✓':`ذاكري ${m} دقيقة = ${c} كوين (${Math.min(m,Math.floor(today))}/${m})`,()=>{S.claimed[k]=1;S.coins+=c;save();lists();draw()});b.disabled=S.claimed[k]||today<m;return el('p','')&&b}));
+$('shop').replaceChildren(...Object.entries({'🐱':0,'🐰':50,'🐼':80,'🦊':100,'👩‍🚀':200,'🧕':60,'👸':250,'🦄':400}).map(([a,c])=>{const has=S.own.includes(a);return el('button',a+(S.av==a?' ✓':has?'':' 🪙'+c),()=>{if(!has){if(S.coins<c)return;S.coins-=c;S.own.push(a)}S.av=a;save();lists();draw();sync()})}))}
+$('sub').onchange=e=>{credit();S.sub=e.target.value;if(S.run)S.run.sub=S.sub;save()};
+$('addSub').onclick=()=>{const v=$('newSub').value.trim();if(v){S.subs[v]??=0;S.sub=v;if(S.run){credit();if(S.run)S.run.sub=v}$('newSub').value='';save();lists()}};
+$('addTask').onclick=()=>{const v=$('newTask').value.trim();if(v){S.tasks.push(v);$('newTask').value='';save();lists()}};
+$('goal').value=S.goal;$('goal').onchange=e=>{S.goal=Math.max(1,+e.target.value||100);save();draw()};
+let flying=false;
+$('book').onclick=()=>{if(flying)return;if(S.run)return $('info').textContent='انهي الجلسة اللي شغالة الأول';
+const kind=$('kind').value,from=$('from').value.trim();let to=$('to').value.trim();
+if(!to&&kind=='plane'){const a=Object.keys(C).filter(c=>c!=from);to=a[Math.random()*a.length|0]}
+if(!from||!to||from==to)return $('info').textContent='اكتبي مدينتين مختلفتين';
+let d=0,m;if(C[from]&&C[to]){d=km(from,to);m=Math.round(kind=='plane'?d/800*60+30:d/90*60)}else{m=+prompt_();if(!m)return $('info').textContent='المدينة دي مش في القايمة: اكتبي عدد الدقايق في خانة المؤقت وجربي تاني'}
+const go=()=>{flying=false;start({kind,from,to,km:d},m*60);show(0)};
+$('info').textContent='';if(kind=='train')return go();
+flying=true;$('lucky').hidden=false;let i=0;const names=Object.keys(C),id=setInterval(()=>{i++;$('roll').textContent=i<25?names[Math.random()*names.length|0]:`${to}: ${d||'؟'} كم، ${m} دقيقة`;const p=Math.min(i/25,1);$('fly').style.left=p*80+'%';$('fly').style.bottom=p*p*100+'px';if(i==40){clearInterval(id);$('lucky').hidden=true;go()}},100)};
+function prompt_(){return $('mins').value}
+let db,uid,players=[];
+function board(){const l=players.filter(p=>p.room==S.room&&S.room).sort((a,b)=>b.mins-a.mins);$('board').replaceChildren(...l.map(p=>el('li',`${p.av} ${p.name}: ${p.mins} دقيقة الأسبوع ده${p.live?' (بيذاكر دلوقتي)':''}`)))}
+async function sync(){if(!db||!S.name||!S.room)return;let w=0;for(let i=0;i<7;i++)w+=S.days[day(i)]||0;
+try{await db.doc('players/'+uid).set({name:S.name,av:S.av,room:S.room,mins:Math.floor(w/60),live:!!(S.run&&S.run.on)})}catch(e){$('rmsg').textContent='مقدرتش أحفظ في الغرفة، اتأكدي إن صاحبة التطبيق مدياكي صلاحية المشاركة'}}
+$('name').value=S.name;$('room').value=S.room;
+$('join').onclick=()=>{S.name=$('name').value.trim();S.room=$('room').value.trim();save();if(!S.name||!S.room)return $('rmsg').textContent='اكتبي اسمك وكود الغرفة';$('rmsg').textContent=db?'دخلتي الغرفة '+S.room:'الغرف مش متاحة هنا: افتحي التطبيق من اللينك وانتي مسجلة دخول';sync();board()};
+(async()=>{try{const u=await claude.use('user');db=await claude.use('db');uid=u&&await u.id();if(!db||!uid){db=null;return}db.collection('players').onSnapshot(s=>{players=s.docs.map(d=>d.data());board()},()=>$('rmsg').textContent='مش قادرة أحمّل الغرفة');sync()}catch(e){db=null}})();
+let open=[],lock=false;
+$('memGo').onclick=()=>{if(S.coins<5)return;S.coins-=5;save();draw();let left=8;open=[];lock=false;const e=['🍓','🍋','🍇','🥝','🌙','⭐','🌸','🐝'];
+$('mem').replaceChildren(...[...e,...e].sort(()=>Math.random()-.5).map(x=>{const b=el('button','❔',()=>{if(lock||b.textContent!='❔')return;b.textContent=x;open.push(b);if(open.length<2)return;const[p,q]=open;open=[];if(p.textContent==q.textContent){if(!--left){S.coins+=10;save();draw()}}else{lock=true;setTimeout(()=>{p.textContent=q.textContent='❔';lock=false},700)}});return b}))};
+let A;function q(){const a=2+Math.random()*11|0,b=2+Math.random()*11|0;A=a*b;$('q').textContent=a+' × '+b+' = ؟';$('ans').value=''}
+$('chk').onclick=()=>{const k=day(),ok=+$('ans').value==A;if(ok&&(S.math[k]||0)<20){S.math={[k]:(S.math[k]||0)+1};S.coins++}$('math').textContent=ok?'صح!':'غلط، الإجابة '+A;save();draw();q()};
+const secs=[...document.querySelectorAll('section')];
+function show(n){secs.forEach((s,i)=>s.hidden=i!=n);[...$('nav').children].forEach((b,i)=>b.className=i==n?'on':'');lists()}
+secs.forEach((s,i)=>$('nav').append(el('button',s.dataset.t,()=>show(i))));
+q();show(0);credit();draw();
+let ticks=0;setInterval(()=>{credit();draw();if(++ticks%60==0&&S.run&&S.run.on){sync();if(S.run.done%3000<60&&S.run.done>=3000)$('msg').textContent='خدي استراحة ٥ دقايق واشربي ماية'}},1000);
+</script></body></html>
